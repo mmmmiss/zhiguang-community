@@ -1,0 +1,28 @@
+# 构建产物
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# 日志与压测原始数据
+*.log
+*.jtl
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+
+# 密钥（运行时生成，禁止入库）
+backend/src/main/resources/keys/*.pem
+.env
+.env.*
+
+# 系统
+.DS_Store
+Thumbs.db

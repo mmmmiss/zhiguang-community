@@ -1,0 +1,124 @@
+﻿server:
+  port: 8080
+
+spring:
+  application:
+    name: zhiguang
+  datasource:
+    url: jdbc:mysql://localhost:3306/zhiguang?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:1234}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      # 鏈満 Redis 寮€浜嗗瘑鐮侊紝鏈厤缃澶勪細鎶?NOAUTH / RedisAuthRequiredException
+      # 鐢熶骇鐜璇风敤鐜鍙橀噺 REDIS_PASSWORD 娉ㄥ叆锛屼笉瑕佹妸瀵嗙爜鍐欒繘浠撳簱
+      password: ${REDIS_PASSWORD:123456}
+  kafka:
+    bootstrap-servers: localhost:9092
+    listener:
+      ack-mode: manual
+  elasticsearch:
+    uris:
+      # 鏈満 9200 琚?cpolar 鍗犵敤锛孍S 宸叉敼鍒?9201锛涘彲鐢?ES_URI 瑕嗙洊
+      - ${ES_URI:http://localhost:9201}
+  ai:
+    model:
+      chat: deepseek
+      embedding: openai
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:}
+      base-url: https://api.deepseek.com
+    openai:
+      api-key: sk-local-dev-dummy
+      base-url: https://api.openai.com
+    vectorstore:
+      elasticsearch:
+        index-name: zhiguang-ai-index
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+auth:
+  jwt:
+    issuer: zhiguang
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    key-id: zhiguang-key
+    private-key: classpath:keys/private.pem
+    public-key: classpath:keys/public.pem
+  verification:
+    code-length: 6
+    ttl: 5m
+    max-attempts: 5
+    send-interval: 60s
+    daily-limit: 10
+    # 寮€鍙戞ā寮忥細鏈湴鏃犵煭淇?閭欢閫氶亾锛岄獙璇佺爜鐩存帴鍥炴樉鍒?send-code 鍝嶅簲锛岀敓浜х幆澧冭鍏抽棴
+    dev-echo-enabled: true
+  password:
+    bcrypt-strength: 12
+    min-length: 8
+
+oss:
+  endpoint: oss-cn-hangzhou.aliyuncs.com
+  access-key-id: ${OSS_ACCESS_KEY_ID:}
+  access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+  bucket: ${OSS_BUCKET:}
+  public-domain: ""
+  folder: zhiguang
+
+cache:
+  l2:
+    public-cfg:
+      ttl-seconds: 15
+      max-size: 1000
+    mine-cfg:
+      ttl-seconds: 10
+      max-size: 1000
+    detail-cfg:
+      ttl-seconds: 30
+      max-size: 5000
+  hotkey:
+    window-seconds: 60
+    segment-seconds: 10
+    level-low: 50
+    level-medium: 200
+    level-high: 500
+    extend-low-seconds: 20
+    extend-medium-seconds: 60
+    extend-high-seconds: 120
+
+counter:
+  rebuild:
+    lock:
+      watchdog-ms: 30000
+      ttl-ms: 5000
+    rate:
+      permits: 3
+      window-seconds: 10
+    backoff:
+      base-ms: 500
+      max-ms: 30000
+
+canal:
+  # 鏈満 Canal 瀹炰緥鏃犳硶鍚姩锛堟棫 binlog 浣嶇偣澶辨晥锛夛紝榛樿鍏抽棴锛?  # 閮ㄧ讲濂?Canal 鍚庣敤 -DCANAL_ENABLED=true 鎴栫幆澧冨彉閲忔墦寮€
+  enabled: ${CANAL_ENABLED:false}
+  host: localhost
+  port: 11111
+  destination: zhiguang
+  username: canal
+  password: canal
+  filter: zhiguang\.outbox
+  batchSize: 100
+  intervalMs: 1000
+
+logging:
+  level:
+    root: info
+    com.tongji: debug
